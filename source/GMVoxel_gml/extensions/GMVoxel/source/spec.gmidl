@@ -1,0 +1,526 @@
+[gml_api]
+module GMVoxel;
+
+// GMVoxel: worlds of blocks for GameMaker. Blocks live in native memory, in chunks. Light, shadows in the corners and the
+// triangles of every chunk are made in C++, on GMJobs' threads when the game has that extension, else in slices of a few
+// milliseconds per frame.
+//
+// One block is 1 wide. x and y are GameMaker's, z goes up. Coordinates may have decimals: they are rounded down to the block.
+// A chunk is size x size x height blocks; the chunk of a block is floor(x / size), floor(y / size), floor(z / height).
+//
+// A block is a number from 0 to 65534, its type. 0 is air. A type that was never described is a solid cube with the tile of
+// its own number on all sides.
+//
+// Sides: 0 = +x, 1 = -x, 2 = +y, 3 = -y, 4 = +z (top), 5 = -z (bottom).
+//
+// Functions that can fail return a negative VoxelError, or 0 for a number of something new; voxel_last_error() says why.
+//
+// Worlds, meshes, clips, change lists and packed bytes are numbers above 0. Free the last four with voxel_data_destroy().
+
+[global, bind = typed_gml]
+enum VoxelError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,   // no such world or data (any more)
+    InvalidArgument = -2,
+    OutOfMemory = -3,
+    OutOfRange = -4,      // too far from 0, or too many blocks at once
+    NoChunk = -5,
+    BadData = -6,         // damaged, or made for chunks of another size
+    BufferTooSmall = -7,
+    Busy = -8,
+    WrongKind = -9        // a mesh where a clip is needed...
+}
+
+// voxel_world_set_option
+[global, bind = typed_gml]
+enum VoxelOption : int32
+{
+    Greedy = 0,          // 1: equal faces side by side become one. Needs a vertex layout without atlas places, and a shader. Default 0
+    CornerShade = 1,     // dark corners in "shade", 0 to 1. Default 1
+    SmoothLight = 2,     // light changes inside a face. Default 1
+    Lighting = 3,        // 0: no light is worked out, everything is bright. Default 1
+    SkyLight = 4,        // 0: caves everywhere. Default 1
+    OpenSides = 5,       // 1: faces at the edge of what is loaded are drawn. Default 0
+    OpenBottom = 6,      // the same under the lowest chunk. Default 0
+    WaitNeighbours = 7,  // 1: a chunk gets its mesh only when the 8 chunks around it are there, for worlds that load as one walks. Default 0
+    ViewDistance = 8,    // in blocks from the place given to voxel_world_update; no meshes beyond. 0 = no limit, the default
+    Lod1 = 9,            // from this distance on blocks are drawn 2 wide. 0 = never, the default
+    Lod2 = 10,           // 4 wide
+    Lod3 = 11,           // 8 wide
+    RightHanded = 12,    // 1: for cameras that aren't GameMaker's usual ones and show pictures mirrored. Default 0
+    AtlasColumns = 13,   // tiles side by side in the texture. Default 16
+    AtlasRows = 14,
+    AtlasInset = 15,     // part of a tile (0 to 0.49) that "tu" and "tv" stay away from its edge. Default 0
+    MinLight = 16,       // "shade" in complete darkness. Default 0.05
+    SideShade = 17,      // how different the sides of a block are in "shade", 0 to 1. Default 1
+    FrameBudget = 18     // milliseconds per frame when there are no threads. Default 4
+}
+
+// voxel_type_set, voxel_type_get. voxel_type_define() in GMVoxel_Tools takes a struct instead
+[global, bind = typed_gml]
+enum VoxelTypeField : int32
+{
+    Render = 0,      // VoxelRender
+    Shape = 1,       // 0 = cube, or a voxel_shape_create
+    TileRight = 2,   // +x
+    TileLeft = 3,    // -x
+    TileFront = 4,   // +y
+    TileBack = 5,    // -y
+    TileTop = 6,
+    TileBottom = 7,
+    Mask = 8,        // bits that rays, boxes and floods look for. Default 1
+    Filter = 9,      // light lost in it, 0 to 15; 15 = none comes through
+    Light = 10,      // light it gives, 0 to 15
+    CullSame = 11,   // 1: no faces between two of the same type. Default 1
+    CornerShade = 12,// 1: darkens the corners beside it. Default 1
+    Extra = 13,      // 0 to 255, for your own shader
+    Color = 14,      // a GameMaker colour
+    Alpha = 15,      // 0 to 1
+    Drop = 16        // how much lower its top is when none of the same type is above, in 16ths: water
+}
+
+[global, bind = typed_gml]
+enum VoxelRender : int32
+{
+    None = 0,
+    Opaque = 1,      // hides what is behind
+    Cutout = 2,      // pixels are there or not: leaves, glass
+    Transparent = 3  // mixed with what is behind: water
+}
+
+[global, bind = typed_gml]
+enum VoxelFlood : int32
+{
+    SameType = 0,    // blocks of the type it starts in
+    Matching = 1,    // blocks that have a bit of the mask
+    NotMatching = 2  // blocks that have none: free space
+}
+
+// voxel_raycast, voxel_sweep_box
+[global]
+class `[[VoxelHit]]` prototype Object
+{
+    [field] property x : real { get; set; }          // the block
+    [field] property y : real { get; set; }
+    [field] property z : real { get; set; }
+    [field] property type : real { get; set; }
+    [field] property side : real { get; set; }       // of the block that was hit; -1 = it started inside
+    [field] property distance : real { get; set; }   // ray: in blocks. Box: part of the way, 0 to 1
+    [field] property hit_x : real { get; set; }      // where the ray hit, or where the box stopped
+    [field] property hit_y : real { get; set; }
+    [field] property hit_z : real { get; set; }
+    [field] property next_x : real { get; set; }     // the block in front of that side: where a new one goes
+    [field] property next_y : real { get; set; }
+    [field] property next_z : real { get; set; }
+}
+
+// voxel_move_box
+[global]
+class `[[VoxelMove]]` prototype Object
+{
+    [field] property x : real { get; set; }            // where the box is now
+    [field] property y : real { get; set; }
+    [field] property z : real { get; set; }
+    [field] property blocked_x : bool { get; set; }    // something was in the way
+    [field] property blocked_y : bool { get; set; }
+    [field] property blocked_z : bool { get; set; }
+    [field] property on_ground : bool { get; set; }
+    [field] property stepped : bool { get; set; }      // it went up a step
+    [field] property ground_type : real { get; set; }  // block under it, 0 in the air
+}
+
+// voxel_get_info
+[global]
+class `[[VoxelInfo]]` prototype Object
+{
+    [field] property threads : real { get; set; }     // of GMJobs. 0 = the work is done in slices on the game's thread
+    [field] property worlds : real { get; set; }
+    [field] property data : real { get; set; }        // meshes, clips, change lists, packed bytes that were not freed yet
+    [field] property data_bytes : real { get; set; }
+}
+
+// voxel_world_get_info
+[global]
+class `[[VoxelWorldInfo]]` prototype Object
+{
+    [field] property chunk_size : real { get; set; }
+    [field] property chunk_height : real { get; set; }
+    [field] property chunks : real { get; set; }
+    [field] property memory : real { get; set; }       // bytes of blocks and light
+    [field] property waiting : real { get; set; }      // chunks without their newest light or mesh
+    [field] property jobs : real { get; set; }         // pieces of work done so far
+    [field] property job_time : real { get; set; }     // milliseconds of the last one
+    [field] property vertex_size : real { get; set; }  // bytes
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+// "GMVoxel 1.0.0"
+[global, bind = typed_gml]
+function voxel_get_version() : string;
+
+// Always true, except on HTML5 for a moment when the game starts, in browsers that load the WebAssembly part late
+[global, bind = typed_gml]
+function voxel_is_ready() : bool;
+
+// VoxelError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function voxel_last_error_code() : int32;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function voxel_last_error() : string;
+
+[global, bind = typed_gml, type_hint = `VoxelInfo?`]
+function voxel_get_info() : gmval;
+
+// false: don't use GMJobs' threads even if the game has them. Default true. Returns the number of threads in use
+[global, bind = typed_gml]
+function voxel_use_threads(use : bool) : int32;
+
+// Frees all worlds and data. Also runs by itself when the game ends
+[global, finish_fn, bind = typed_gml]
+function voxel_shutdown() : unit;
+
+// GMVoxel_Tools calls it every frame
+[global, bind = typed_gml]
+function __voxel_frame() : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Worlds
+// ---------------------------------------------------------------------------------------------------------------------
+
+// An empty world. size = blocks of a chunk in x and y: 8, 16 or 32. height = in z: 8, 16, 32, 64, 128 or 256
+[global, bind = typed_gml]
+function voxel_world_create(size : int32, height : int32) : real;
+
+[global, bind = typed_gml]
+function voxel_world_destroy(world : real) : int32;
+
+// Removes all chunks. Types, shapes and options stay
+[global, bind = typed_gml]
+function voxel_world_clear(world : real) : int32;
+
+// VoxelOption
+[global, bind = typed_gml]
+function voxel_world_set_option(world : real, option : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function voxel_world_get_option(world : real, option : int32) : real;
+
+// What a vertex consists of, see docs/MESHES.md. "standard" = position, colour, texture: GameMaker's own shader draws it.
+// "compact" = 16 bytes for shd_voxel, also with joined faces. voxel_layout_format() makes the vertex format
+[global, bind = typed_gml]
+function voxel_world_set_layout(world : real, layout : string) : int32;
+
+// The layout in full
+[global, bind = typed_gml]
+function voxel_world_get_layout(world : real) : string;
+
+// callback(slot, cx, cy, cz, mesh, opaque, cutout, transparent, lod) for every chunk that has a new mesh, from now on. mesh
+// is yours: copy it with voxel_data_to_buffer and free it with voxel_data_destroy. Its vertices are those of the three
+// layers, one after the other; opaque, cutout and transparent are how many. mesh 0 = nothing to draw any more. slot = a small
+// number that the chunk keeps while it exists, for an array. undefined = no meshes. VoxelRenderer does all this.
+// Meshes that were under way when the world is destroyed or the callback is replaced still come, once: free them too
+[global, bind = typed_gml]
+function voxel_world_on_mesh(world : real, [type_hint = `func?`] callback : gmval) : int32;
+
+// Once per frame, after the game has changed blocks: light and meshes of what changed, those nearest to x, y, z first.
+// Returns how many chunks wait
+[global, bind = typed_gml]
+function voxel_world_update(world : real, x : real, y : real, z : real) : real;
+
+// Blocks the game until light and meshes are done, at most `milliseconds` (-1 = as long as it takes). false = not all
+[global, bind = typed_gml]
+function voxel_world_finish(world : real, milliseconds : real) : bool;
+
+// Makes all meshes again
+[global, bind = typed_gml]
+function voxel_world_remesh(world : real) : int32;
+
+[global, bind = typed_gml, type_hint = `VoxelWorldInfo?`]
+function voxel_world_get_info(world : real) : gmval;
+
+// The same text for worlds with the same blocks, on every platform: to find out whether two players see the same
+[global, bind = typed_gml]
+function voxel_world_hash(world : real) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Chunks. A chunk is made by the first block in it, full of air. Where land is higher than what lies beside it, GMVoxel also adds
+// chunks of air beside it, so that its sides are lit and drawn; they aren't saved
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Also makes a chunk that is all air: it belongs to the world then, for voxel_chunk_exists and WaitNeighbours
+[global, bind = typed_gml]
+function voxel_chunk_create(world : real, cx : int32, cy : int32, cz : int32) : int32;
+
+[global, bind = typed_gml]
+function voxel_chunk_exists(world : real, cx : int32, cy : int32, cz : int32) : bool;
+
+// Forgets its blocks. on_mesh hears of it. The chunks around it keep their meshes as they are, which is right for a world
+// that unloads what is far away: voxel_world_remesh after it when OpenSides is 1 and the hole can be seen
+[global, bind = typed_gml]
+function voxel_chunk_remove(world : real, cx : int32, cy : int32, cz : int32) : int32;
+
+// Removes the chunks whose middle is further than `distance` from x, y (not counting z). Returns how many
+[global, bind = typed_gml]
+function voxel_chunk_remove_far(world : real, x : real, y : real, distance : real) : real;
+
+[global, bind = typed_gml]
+function voxel_chunk_count(world : real) : real;
+
+// Writes cx, cy, cz, slot of every chunk, buffer_s32 each. Returns how many chunks there are, also if not all fit
+[global, bind = typed_gml]
+function voxel_chunk_list(world : real, [type_hint = buffer] buffer : gmval, offset : real) : real;
+
+// -1 = no such chunk
+[global, bind = typed_gml]
+function voxel_chunk_slot(world : real, cx : int32, cy : int32, cz : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Blocks. A box goes from x1, y1, z1 to x2, y2, z2, both included
+// ---------------------------------------------------------------------------------------------------------------------
+
+// 0 where no chunk is
+[global, bind = typed_gml]
+function voxel_get(world : real, x : real, y : real, z : real) : real;
+
+// 1 = changed, 0 = it was that type already
+[global, bind = typed_gml]
+function voxel_set(world : real, x : real, y : real, z : real, type : real) : int32;
+
+// These return how many blocks changed
+[global, bind = typed_gml]
+function voxel_fill(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, type : real) : real;
+
+// Blocks whose middle is at most `radius` from x, y, z
+[global, bind = typed_gml]
+function voxel_fill_sphere(world : real, x : real, y : real, z : real, radius : real, type : real) : real;
+
+[global, bind = typed_gml]
+function voxel_replace(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, from : real, to : real) : real;
+
+// Blocks of this type in the box
+[global, bind = typed_gml]
+function voxel_count(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, type : real) : real;
+
+// Copies the types of a box into a buffer: x fastest, then y, then z. data_type = buffer_u8 (255 = any type above 254) or
+// buffer_u16. Returns the number of bytes
+[global, bind = typed_gml]
+function voxel_read_box(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, [type_hint = buffer] buffer : gmval, offset : real, data_type : int32) : real;
+
+// The other way round. Returns how many blocks changed
+[global, bind = typed_gml]
+function voxel_write_box(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real, [type_hint = buffer] buffer : gmval, offset : real, data_type : int32) : real;
+
+// Ground: for width * length columns from x, y on, blocks of `type` from `bottom` up to the height that the buffer has for
+// the column (x fastest), not including it. data_type = buffer_f32, buffer_s16, buffer_u8...
+[global, bind = typed_gml]
+function voxel_fill_heights(world : real, x : real, y : real, width : int32, length : int32, bottom : real, [type_hint = buffer] buffer : gmval, offset : real, data_type : int32, type : real) : real;
+
+// z of the topmost block at x, y that has a bit of `mask`, not above `below`. VOXEL_NOTHING (-1000000) = none
+[global, bind = typed_gml]
+function voxel_top(world : real, x : real, y : real, mask : real, below : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Clips: a box of blocks that can be put somewhere else. Free them with voxel_data_destroy
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function voxel_copy(world : real, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real) : real;
+
+// x, y, z = its lowest corner afterwards. turns = quarter turns from +x to +y. skip_air: air in it changes nothing. Returns
+// how many blocks changed
+[global, bind = typed_gml]
+function voxel_paste(world : real, clip : real, x : real, y : real, z : real, turns : int32, skip_air : bool) : real;
+
+// From types in a buffer, as voxel_read_box writes them
+[global, bind = typed_gml]
+function voxel_clip_from_buffer(width : int32, length : int32, height : int32, [type_hint = buffer] buffer : gmval, offset : real, data_type : int32) : real;
+
+[global, bind = typed_gml]
+function voxel_clip_get(clip : real, x : real, y : real, z : real) : real;
+
+// axis 0, 1, 2 = x, y, z
+[global, bind = typed_gml]
+function voxel_clip_size(clip : real, axis : int32) : real;
+
+// Bytes to save or send
+[global, bind = typed_gml]
+function voxel_clip_pack(clip : real) : real;
+
+[global, bind = typed_gml]
+function voxel_clip_unpack([type_hint = buffer] buffer : gmval, offset : real, size : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Change lists: everything that happened to the blocks between begin and end, to undo it or to send it to other players
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function voxel_changes_begin(world : real) : int32;
+
+// The list, also when it is empty. Free it with voxel_data_destroy
+[global, bind = typed_gml]
+function voxel_changes_end(world : real) : real;
+
+[global, bind = typed_gml]
+function voxel_changes_count(changes : real) : real;
+
+// undo = true: back to how it was. Returns how many blocks changed
+[global, bind = typed_gml]
+function voxel_changes_apply(world : real, changes : real, undo : bool) : real;
+
+// Writes x, y, z, type before, type after of every block, buffer_s32 each. Returns how many there are, also if not all fit
+[global, bind = typed_gml]
+function voxel_changes_read(changes : real, [type_hint = buffer] buffer : gmval, offset : real) : real;
+
+// Bytes to save or send
+[global, bind = typed_gml]
+function voxel_changes_pack(changes : real) : real;
+
+[global, bind = typed_gml]
+function voxel_changes_unpack([type_hint = buffer] buffer : gmval, offset : real, size : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Saving and sending: docs/FORMAT.md has the format. Damaged data gives BadData and changes nothing
+// ---------------------------------------------------------------------------------------------------------------------
+
+// One chunk as bytes, for a server to send
+[global, bind = typed_gml]
+function voxel_chunk_pack(world : real, cx : int32, cy : int32, cz : int32) : real;
+
+// Puts a packed chunk where it was. size -1 = to the end of the buffer. Returns the number of bytes it had
+[global, bind = typed_gml]
+function voxel_chunk_unpack(world : real, [type_hint = buffer] buffer : gmval, offset : real, size : real) : real;
+
+// All chunks, in the background: callback(data) when it is done, data 0 = it failed. Blocks may change meanwhile, the bytes
+// have them as they are now
+[global, bind = typed_gml]
+function voxel_world_pack(world : real, [type_hint = func] callback : gmval) : int32;
+
+// Puts all chunks of a packed world into this one. Other chunks stay: voxel_world_clear first for a new start. Returns how
+// many chunks
+[global, bind = typed_gml]
+function voxel_world_unpack(world : real, [type_hint = buffer] buffer : gmval, offset : real, size : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Data: meshes, packed bytes, clips, change lists, floods
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Bytes of a mesh, of packed data or of a flood
+[global, bind = typed_gml]
+function voxel_data_size(data : real) : real;
+
+// Copies `size` bytes (-1 = to the end) into a buffer that is large enough. Returns the number of bytes.
+// voxel_data_buffer() in GMVoxel_Tools creates the buffer too
+[global, bind = typed_gml]
+function voxel_data_to_buffer(data : real, data_offset : real, size : real, [type_hint = buffer] buffer : gmval, offset : real) : real;
+
+[global, bind = typed_gml]
+function voxel_data_destroy(data : real) : int32;
+
+// The same text for the same bytes
+[global, bind = typed_gml]
+function voxel_data_hash(data : real) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Meshes one by one, without voxel_world_on_mesh
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The mesh of a chunk, now. Light that isn't finished is finished first. lod = 0 to 3. 0 = nothing to draw
+[global, bind = typed_gml]
+function voxel_mesh_chunk(world : real, cx : int32, cy : int32, cz : int32, lod : int32) : real;
+
+// Vertices of a layer: VoxelRender.Opaque, Cutout or Transparent; -1 = all
+[global, bind = typed_gml]
+function voxel_mesh_vertices(mesh : real, layer : int32) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Block types and shapes
+// ---------------------------------------------------------------------------------------------------------------------
+
+// VoxelTypeField. Describe the types before the blocks are there: later it makes all light and meshes again
+[global, bind = typed_gml]
+function voxel_type_set(world : real, type : real, field : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function voxel_type_get(world : real, type : real, field : int32) : real;
+
+// A new empty shape: 1, 2, 3... Add to it before a type uses it
+[global, bind = typed_gml]
+function voxel_shape_create(world : real) : int32;
+
+// A box inside the block, 0 to 1, that is drawn and that things hit
+[global, bind = typed_gml]
+function voxel_shape_add_box(world : real, shape : int32, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real) : int32;
+
+// A box that isn't drawn, only hit
+[global, bind = typed_gml]
+function voxel_shape_add_collision(world : real, shape : int32, x1 : real, y1 : real, z1 : real, x2 : real, y2 : real, z2 : real) : int32;
+
+// Two upright pictures that cross, seen from both sides: plants. They use the +x tile and hit nothing
+[global, bind = typed_gml]
+function voxel_shape_add_cross(world : real, shape : int32) : int32;
+
+// Any flat quad. points = [x, y, z, u, v] of its left top, right top, right bottom and left bottom corner, seen from the
+// front: 20 numbers. tile_side = which of the type's tiles, 0 to 5. cull_side = not drawn when the block on this side hides
+// it, -1 = always drawn
+[global, bind = typed_gml]
+function voxel_shape_add_quad(world : real, shape : int32, [type_hint = `real[]`] points : gmval, tile_side : int32, cull_side : int32) : int32;
+
+// A new shape: this one after quarter turns from +x to +y
+[global, bind = typed_gml]
+function voxel_shape_rotated(world : real, shape : int32, turns : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Light: 0 to 15. It is finished a frame or two after the blocks changed
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function voxel_get_sky_light(world : real, x : real, y : real, z : real) : real;
+
+[global, bind = typed_gml]
+function voxel_get_block_light(world : real, x : real, y : real, z : real) : real;
+
+// 0 to 1, as "shade" has it without corners and sides: to draw characters as bright as what is around them. sky = how much of
+// the sky's light there is, 1 by day
+[global, bind = typed_gml]
+function voxel_get_brightness(world : real, x : real, y : real, z : real, sky : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Questions. mask: only blocks whose type has one of these bits count. Boxes are given by the middle of their bottom, as
+// characters stand: x, y in the middle, z below; then their size
+// ---------------------------------------------------------------------------------------------------------------------
+
+// First block on the way, undefined = none
+[global, bind = typed_gml, type_hint = `VoxelHit?`]
+function voxel_raycast(world : real, x : real, y : real, z : real, dx : real, dy : real, dz : real, distance : real, mask : real) : gmval;
+
+// Moves a box in a straight line until it hits something, undefined = nothing
+[global, bind = typed_gml, type_hint = `VoxelHit?`]
+function voxel_sweep_box(world : real, x : real, y : real, z : real, width : real, length : real, height : real, dx : real, dy : real, dz : real, mask : real) : gmval;
+
+// Moves a box as a character walks: along walls, and up steps of at most step_height. At most 256 blocks at once
+[global, bind = typed_gml, type_hint = `VoxelMove?`]
+function voxel_move_box(world : real, x : real, y : real, z : real, width : real, length : real, height : real, dx : real, dy : real, dz : real, step_height : real, mask : real) : gmval;
+
+// true = no block is in this box
+[global, bind = typed_gml]
+function voxel_box_free(world : real, x : real, y : real, z : real, width : real, length : real, height : real, mask : real) : bool;
+
+// All blocks that are connected with the one at x, y, z (VoxelFlood), at most `distance` steps away and at most `limit` of
+// them. The data has x, y, z, distance of each, buffer_s32, the nearest first: voxel_data_size / 16 are how many
+[global, bind = typed_gml]
+function voxel_flood(world : real, x : real, y : real, z : real, mode : int32, mask : real, distance : real, limit : real) : real;
+
+// false = the flood ended at `distance`, at `limit` or where no chunk is
+[global, bind = typed_gml]
+function voxel_flood_complete(flood : real) : bool;
+
+// Slots of the chunks with a mesh that a camera sees, nearest first, buffer_u32 each. matrix = view matrix * projection
+// matrix, in blocks. distance 0 = no limit. Returns how many there are, also if not all fit
+[global, bind = typed_gml]
+function voxel_visible(world : real, [type_hint = `real[]`] matrix : gmval, x : real, y : real, z : real, distance : real, [type_hint = buffer] buffer : gmval, offset : real) : real;

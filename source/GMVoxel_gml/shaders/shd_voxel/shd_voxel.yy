@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_voxel",
+  "name":"shd_voxel",
+  "parent":{"name":"GMVoxel","path":"folders/GMVoxel.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

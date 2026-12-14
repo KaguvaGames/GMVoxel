@@ -1,0 +1,14 @@
+{
+  "timeout": 900000,
+  "steps": [
+    {"until": "shot tests ", "timeout": 600000}, {"shot": "tests"},
+    {"until": "shot world1 ", "timeout": 120000}, {"shot": "world1"},
+    {"until": "shot world2 ", "timeout": 120000}, {"shot": "world2"},
+    {"until": "shot world3 ", "timeout": 120000}, {"shot": "world3"},
+    {"until": "shot world4 ", "timeout": 120000}, {"shot": "world4"},
+    {"until": "shot world5 ", "timeout": 120000}, {"shot": "world5"},
+    {"until": "shot world6 ", "timeout": 120000}, {"shot": "world6"},
+    {"until": "shot world7 ", "timeout": 120000}, {"shot": "world7"},
+    {"until": "RESULT=", "timeout": 600000}, {"shot": "benchmark"}
+  ]
+}

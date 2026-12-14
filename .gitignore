@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMVoxel_gml/extensions/GMVoxel/*.pdb
+source/GMVoxel_gml/extensions/GMVoxel/*.lib
+source/GMVoxel_gml/extensions/GMVoxel/*.exp
+.DS_Store
+_work/

@@ -1,0 +1,45 @@
+/* miniz 3.0.2 for GMVoxel: only deflate and inflate, with a prefix on every function */
+#ifndef GMVOXEL_MINIZ_H
+#define GMVOXEL_MINIZ_H
+#define MINIZ_NO_STDIO
+#define MINIZ_NO_TIME
+#define MINIZ_NO_ARCHIVE_APIS
+#define MINIZ_NO_ARCHIVE_WRITING_APIS
+#define MINIZ_NO_ZLIB_APIS
+#define MINIZ_NO_ZLIB_COMPATIBLE_NAMES
+#define MINIZ_EXPORT
+#define miniz_def_alloc_func gmvoxel_miniz_def_alloc_func
+#define miniz_def_free_func gmvoxel_miniz_def_free_func
+#define miniz_def_realloc_func gmvoxel_miniz_def_realloc_func
+#define mz_adler32 gmvoxel_mz_adler32
+#define mz_compress gmvoxel_mz_compress
+#define mz_compress2 gmvoxel_mz_compress2
+#define mz_crc32 gmvoxel_mz_crc32
+#define mz_deflate gmvoxel_mz_deflate
+#define mz_error gmvoxel_mz_error
+#define mz_free gmvoxel_mz_free
+#define mz_inflate gmvoxel_mz_inflate
+#define mz_uncompress gmvoxel_mz_uncompress
+#define mz_uncompress2 gmvoxel_mz_uncompress2
+#define mz_version gmvoxel_mz_version
+#define tdefl_compress gmvoxel_tdefl_compress
+#define tdefl_compress_buffer gmvoxel_tdefl_compress_buffer
+#define tdefl_compress_mem_to_heap gmvoxel_tdefl_compress_mem_to_heap
+#define tdefl_compress_mem_to_mem gmvoxel_tdefl_compress_mem_to_mem
+#define tdefl_compress_mem_to_output gmvoxel_tdefl_compress_mem_to_output
+#define tdefl_compressor_alloc gmvoxel_tdefl_compressor_alloc
+#define tdefl_compressor_free gmvoxel_tdefl_compressor_free
+#define tdefl_create_comp_flags_from_zip_params gmvoxel_tdefl_create_comp_flags_from_zip_params
+#define tdefl_get_adler32 gmvoxel_tdefl_get_adler32
+#define tdefl_get_prev_return_status gmvoxel_tdefl_get_prev_return_status
+#define tdefl_init gmvoxel_tdefl_init
+#define tdefl_write_image_to_png_file_in_memory gmvoxel_tdefl_write_image_to_png_file_in_memory
+#define tdefl_write_image_to_png_file_in_memory_ex gmvoxel_tdefl_write_image_to_png_file_in_memory_ex
+#define tinfl_decompress gmvoxel_tinfl_decompress
+#define tinfl_decompress_mem_to_callback gmvoxel_tinfl_decompress_mem_to_callback
+#define tinfl_decompress_mem_to_heap gmvoxel_tinfl_decompress_mem_to_heap
+#define tinfl_decompress_mem_to_mem gmvoxel_tinfl_decompress_mem_to_mem
+#define tinfl_decompressor_alloc gmvoxel_tinfl_decompressor_alloc
+#define tinfl_decompressor_free gmvoxel_tinfl_decompressor_free
+#include "miniz.h"
+#endif

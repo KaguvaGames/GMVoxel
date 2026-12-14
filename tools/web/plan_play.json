@@ -1,0 +1,609 @@
+{
+ "timeout": 300000,
+ "steps": [
+  {
+   "wait": 45000
+  },
+  {
+   "shot": "play0_start"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "w",
+     "code": "KeyW",
+     "windowsVirtualKeyCode": 87,
+     "nativeVirtualKeyCode": 87
+    }
+   ]
+  },
+  {
+   "wait": 2500
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "w",
+     "code": "KeyW",
+     "windowsVirtualKeyCode": 87,
+     "nativeVirtualKeyCode": 87
+    }
+   ]
+  },
+  {
+   "wait": 700
+  },
+  {
+   "shot": "play1_walked"
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mousePressed",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "buttons": 1,
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseReleased",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 426.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 452.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 478.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 504.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 530.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 556.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 582.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 608.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 634.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 640.0,
+     "y": 660.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "wait": 700
+  },
+  {
+   "shot": "play2_looked_down"
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mousePressed",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "buttons": 1,
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseReleased",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mousePressed",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "buttons": 1,
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseReleased",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mousePressed",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "buttons": 1,
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseReleased",
+     "x": 640,
+     "y": 400,
+     "button": "left",
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "shot": "play3_dug"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "4",
+     "code": "Digit4",
+     "windowsVirtualKeyCode": 52,
+     "nativeVirtualKeyCode": 52
+    }
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "4",
+     "code": "Digit4",
+     "windowsVirtualKeyCode": 52,
+     "nativeVirtualKeyCode": 52
+    }
+   ]
+  },
+  {
+   "wait": 700
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 652.0,
+     "y": 394.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 664.0,
+     "y": 388.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 676.0,
+     "y": 382.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 688.0,
+     "y": 376.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 700.0,
+     "y": 370.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 712.0,
+     "y": 364.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 724.0,
+     "y": 358.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 736.0,
+     "y": 352.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 748.0,
+     "y": 346.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseMoved",
+     "x": 760.0,
+     "y": 340.0
+    }
+   ]
+  },
+  {
+   "wait": 60
+  },
+  {
+   "wait": 700
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mousePressed",
+     "x": 640,
+     "y": 400,
+     "button": "right",
+     "buttons": 2,
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 400
+  },
+  {
+   "cdp": [
+    "Input.dispatchMouseEvent",
+    {
+     "type": "mouseReleased",
+     "x": 640,
+     "y": 400,
+     "button": "right",
+     "clickCount": 1
+    }
+   ]
+  },
+  {
+   "wait": 900
+  },
+  {
+   "shot": "play4_built"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "nativeVirtualKeyCode": 90
+    }
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "z",
+     "code": "KeyZ",
+     "windowsVirtualKeyCode": 90,
+     "nativeVirtualKeyCode": 90
+    }
+   ]
+  },
+  {
+   "wait": 700
+  },
+  {
+   "shot": "play5_undone"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "b",
+     "code": "KeyB",
+     "windowsVirtualKeyCode": 66,
+     "nativeVirtualKeyCode": 66
+    }
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "b",
+     "code": "KeyB",
+     "windowsVirtualKeyCode": 66,
+     "nativeVirtualKeyCode": 66
+    }
+   ]
+  },
+  {
+   "wait": 700
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "shot": "play6_blast"
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "rawKeyDown",
+     "key": "n",
+     "code": "KeyN",
+     "windowsVirtualKeyCode": 78,
+     "nativeVirtualKeyCode": 78
+    }
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "cdp": [
+    "Input.dispatchKeyEvent",
+    {
+     "type": "keyUp",
+     "key": "n",
+     "code": "KeyN",
+     "windowsVirtualKeyCode": 78,
+     "nativeVirtualKeyCode": 78
+    }
+   ]
+  },
+  {
+   "wait": 700
+  },
+  {
+   "wait": 4000
+  },
+  {
+   "shot": "play7_night"
+  }
+ ]
+}
