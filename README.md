@@ -146,6 +146,11 @@ extgen makes the glue code. Edit `spec.gmidl` and `source/src`, then run `bash t
 - Android `tools/windows/vx_android.ps1 -Root <repo> -Ndk <NDK r27+>`, iOS `tools/mac/vx_ios_build.sh` (with `AUTOTEST=1`, then `tools/mac/vx_ios_sim.sh`, it tests itself in the simulator), HTML5 `tools/web/build_wasm.sh`.
 - The demo's tiles are drawn by `tools/make_tiles.py`, its project files by `tools/gen_demo_yy.py`.
 
+## Support
+
+GMVoxel is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licences
 
 GMVoxel: free to use, also in games you sell. Your game's credits must say "Uses GMVoxel by Kaguva Games". See [LICENSE](LICENSE). [miniz](https://github.com/richgel999/miniz) 3.0.2: MIT. See [LICENSE](LICENSE): a game that ships the extension must include miniz's notice.
