@@ -38,13 +38,13 @@ that must be the same everywhere. They are. Verified 2026-12-12, runtime 2024.14
 | Windows x64 | yes (MSVC, no warnings) | autotest **PASS**, without and with GMJobs |
 | macOS (arm64 + x86_64) | yes | autotest **PASS** on an M1, without and with GMJobs; x86_64 not run |
 | Linux x64 | yes (clang; Ubuntu 22.04 or newer) | autotest **PASS** in an Ubuntu 24.04 virtual machine, without and with GMJobs |
-| HTML5 | yes (WebAssembly, 112 KB gzipped) | autotest **PASS** in headless Edge, and the demo played with key presses and clicks; Firefox, Safari and phones not tried |
-| Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27, 16 KB pages) | autotest **PASS** on the Android 15 emulator (arm64), without and with GMJobs; the other two and real phones not tried |
-| iOS (device + simulator) | yes (xcframework) | autotest **PASS** in the iOS 27 simulator (arm64), without GMJobs; beside GMJobs only linking was tested. Real iPhones not tried |
+| HTML5 | yes (WebAssembly, 112 KB gzipped) | autotest **PASS** in headless Edge, and the demo played with key presses and clicks; Firefox, Safari and phone browsers not tried |
+| Android (arm64-v8a, armeabi-v7a, x86_64) | yes (NDK r27, 16 KB pages) | autotest **PASS** on the Android 15 emulator (arm64), without and with GMJobs, and on a real **Pixel 9** (Android 17, arm64, 688/0, 2026-12-22); armeabi-v7a and x86_64 not tried |
+| iOS (device + simulator) | yes (xcframework) | autotest **PASS** in the iOS 27 simulator (arm64) and on a real **iPhone 13** (688/0), without GMJobs; beside GMJobs only linking was tested |
 
 The C++ engine alone passes 13.8 million checks on Linux, without and with threads, under the address, undefined behaviour and thread sanitizers.
 
-Not measured or tried: YYC, real phones, play on a slow graphics card (the demo draws 200,000 to 500,000 triangles; lower its `radius`).
+Not measured or tried: YYC, phones other than the Pixel 9 and the iPhone 13, play on a slow graphics card (the demo draws 200,000 to 500,000 triangles; lower its `radius`).
 
 ## Coordinates
 
