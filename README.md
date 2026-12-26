@@ -28,6 +28,20 @@ renderer.draw(x, y, z);
 renderer.draw_transparent();
 ```
 
+## When to use it
+
+**A good choice for:**
+
+- 3D worlds of blocks that players dig and build, with light, water and saving included.
+- Big block worlds: the mesh of a 32 x 32 x 32 piece took 0.7 ms on a Mac mini, against 22 ms in plain GML.
+- Online building games: a player's changes pack into a few bytes for each block.
+
+**Better with something else:**
+
+- 2D digging games seen from the side or above: GameMaker's own tilemap is simpler and needs no extension.
+- Smooth hills and mountains: GMTerrain draws land without blocks.
+- Android code that reads blocks one by one: a plain GML array or buffer is far faster there, or read a whole box in one call.
+
 ## Status
 
 Each autotest has 688 checks (689 on HTML5): light and meshes of a small world against a slow, simple version in GML, and four checksums of worlds and meshes
