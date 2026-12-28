@@ -160,6 +160,27 @@ for ty in range(8):
                 if not sheet.getpixel(p)[3]:
                     sheet.putpixel(p, mean + (0,))
 
+# for the showcase: pale castle stone in rows, blue roof tiles, a red banner with gold
+pale = speckle(['#cfc6b2', '#c3b9a3', '#d9d1be', '#b7ac95'], [5, 4, 3, 1])
+
+
+def ashlar(x, y):
+    row = y // 4
+    gap = y % 4 == 3 or (x + (row % 2) * 4) % 8 == 7
+    c = pale(x, y)
+    return mix(c, (70, 62, 52), 0.42) if gap else mix(c, (255, 255, 255), 0.10) if y % 4 == 0 else mix(c, (120, 105, 85), 0.16 * ((x + row * 5) // 8 % 2))
+
+
+def rooftile(x, y):
+    row = y // 4
+    c = mix(rgb('#35568c'), rgb('#4a72ad'), ((x // 4 * 7 + row * 5) % 4) / 3)
+    return mix(c, (10, 14, 32), 0.5) if y % 4 == 3 else mix(c, (10, 14, 32), 0.25) if (x + (row % 2) * 2) % 4 == 3 else c
+
+
+put(22, ashlar)
+put(23, rooftile)
+put(24, lambda x, y: rgb('#e8b84a') if x in (0, 15) or (x - 7.5) ** 2 + (y - 7.5) ** 2 < 9 else rgb('#a8242c') if (x + y) % 5 else rgb('#96202a'))
+
 os.makedirs(os.path.join(DIR, 'layers', FRAME), exist_ok=True)
 sheet.save(os.path.join(DIR, FRAME + '.png'))
 sheet.save(os.path.join(DIR, 'layers', FRAME, LAYER + '.png'))

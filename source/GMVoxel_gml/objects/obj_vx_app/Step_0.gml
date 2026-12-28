@@ -2,8 +2,8 @@
 if (!voxel_is_ready()) exit; // a browser that loads the WebAssembly part late
 if (!autotest)
 {
-    for (var _i = 0; _i < 3; _i++) if (keyboard_check_pressed(vk_f1 + _i)) open_page(_i);
-    if (mouse_check_button_pressed(mb_left) && device_mouse_y_to_gui(0) < 44) open_page(clamp(device_mouse_x_to_gui(0) div (DEMO_W / 3), 0, 2));
+    for (var _i = 0; _i < 4; _i++) if (keyboard_check_pressed(vk_f1 + _i)) open_page(_i);
+    if (mouse_check_button_pressed(mb_left) && device_mouse_y_to_gui(0) < 44) open_page(clamp(device_mouse_x_to_gui(0) div (DEMO_W / 4), 0, 3));
 }
 else
 {
@@ -20,8 +20,16 @@ else
         if (frames == _when) shot = $"world{shots + 1}";
         if (frames == _when + 2) { shots++; frames = 0; _over = shots >= 7; }
     }
+    if (page == 3) // the castle half built, finished, at dusk and at night
+    {
+        if (frames == 1) scene.time = [4, 9, 17.5, 28][shots];
+        if (frames == 2) voxel_world_finish(scene.world, 60000);
+        if (frames == 12) shot = $"castle{shots + 1}";
+        if (frames == 14) { shots++; frames = 0; _over = shots >= 4; }
+    }
     if (_over)
     {
+        shots = 0;
         if (page > 0)
         {
             if (!hold) { hold = true; shot = page == 1 ? "tests" : "benchmark"; exit; } // one more frame for the picture
@@ -50,5 +58,6 @@ else
     }
 }
 if (scene != undefined) scene.step();
+if (show && ++film_frames > 60 * 15) game_end();
 if (page == 1) vt_step();
 if (page == 2 && !bench.done) bench.step();

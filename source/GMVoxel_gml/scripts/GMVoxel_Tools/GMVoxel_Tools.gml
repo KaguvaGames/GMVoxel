@@ -191,16 +191,28 @@ function VoxelRenderer(_world, _sprite, _columns, _rows, _scale = 1, _standard =
         voxel_world_set_layout(_world, "compact");
         voxel_world_set_option(_world, VoxelOption.Greedy, 1);
         __format = voxel_layout_format("compact");
-        __u_atlas = shader_get_uniform(shd_voxel, "u_atlas");
-        __u_tiles = shader_get_uniform(shd_voxel, "u_tiles");
-        __u_uvs = shader_get_uniform(shd_voxel, "u_uvs");
-        __u_sky = shader_get_uniform(shd_voxel, "u_sky");
-        __u_lamp = shader_get_uniform(shd_voxel, "u_lamp");
-        __u_shade = shader_get_uniform(shd_voxel, "u_shade");
-        __u_fog = shader_get_uniform(shd_voxel, "u_fog");
-        __u_fog_color = shader_get_uniform(shd_voxel, "u_fog_color");
     }
     __stride = voxel_world_get_info(_world).vertex_size;
+
+    /// @desc Draws with a shader of yours: it gets the compact vertices of shd_voxel, and every uniform of shd_voxel that it declares.
+    /// _prepare is called right after shader_set, for uniforms and textures of its own (a function in a struct: give method(self, name)). Without arguments: shd_voxel again
+    static use_shader = function(_shader = shd_voxel, _prepare = undefined)
+    {
+        shader = _shader;
+        prepare = _prepare;
+        if (_shader == __u_shader) return;
+        __u_shader = _shader;
+        __u_atlas = shader_get_uniform(_shader, "u_atlas");
+        __u_tiles = shader_get_uniform(_shader, "u_tiles");
+        __u_uvs = shader_get_uniform(_shader, "u_uvs");
+        __u_sky = shader_get_uniform(_shader, "u_sky");
+        __u_lamp = shader_get_uniform(_shader, "u_lamp");
+        __u_shade = shader_get_uniform(_shader, "u_shade");
+        __u_fog = shader_get_uniform(_shader, "u_fog");
+        __u_fog_color = shader_get_uniform(_shader, "u_fog_color");
+    }
+    __u_shader = -1;
+    if (!_standard) use_shader();
 
     /// @ignore
     static __free = function(_slot)
@@ -269,7 +281,7 @@ function VoxelRenderer(_world, _sprite, _columns, _rows, _scale = 1, _standard =
     static __begin = function()
     {
         if (standard) return;
-        shader_set(shd_voxel);
+        shader_set(shader);
         var _uvs = sprite_get_uvs(sprite, 0);
         shader_set_uniform_f(__u_atlas, columns, rows, 0, 0);
         shader_set_uniform_f(__u_shade, minimum_light, corner_shade, side_shade, 0);
@@ -278,6 +290,7 @@ function VoxelRenderer(_world, _sprite, _columns, _rows, _scale = 1, _standard =
         shader_set_uniform_f(__u_lamp, color_get_red(lamp_color) / 255, color_get_green(lamp_color) / 255, color_get_blue(lamp_color) / 255);
         shader_set_uniform_f(__u_fog, fog_start, fog_end > fog_start ? 1 / (fog_end - fog_start) : 0);
         shader_set_uniform_f(__u_fog_color, color_get_red(fog_color) / 255, color_get_green(fog_color) / 255, color_get_blue(fog_color) / 255);
+        if (prepare != undefined) prepare();
     }
 
     /// @ignore

@@ -1,5 +1,7 @@
 # GMVoxel
 
+![A castle that is built block by block, in the demo](docs/castle.jpg)
+
 Worlds of blocks for GameMaker. The blocks live in native memory; light, dark corners and triangles are made in C++, in the background. Your game says
 `voxel_set(world, x, y, z, type)`, and the block is there, lit, a frame or two later. Every function starts with `voxel_`.
 
@@ -67,6 +69,7 @@ there is no edge, worlds reach 30,000,000 blocks to the sides. A block is a type
 own number.
 
 `VoxelRenderer` takes a scale and an origin, for a game whose blocks are 16 units wide or that starts elsewhere.
+Its `use_shader(shader, [prepare])` draws the world with a shader of your own: see [docs/MESHES.md](docs/MESHES.md).
 
 ## What happens when
 
@@ -74,6 +77,7 @@ own number.
 - `voxel_world_update` (in `renderer.update`) starts the work for what changed. Light and meshes are there in the next frame or two. Changes of the game go before
   new chunks, and all meshes around a change come together, so there is no seam for a frame.
 - Want it now? `voxel_world_finish(world, -1)` waits for everything, `voxel_mesh_chunk` for one chunk.
+- On a Mac mini (M1) the light and meshes of 242 new chunks took 115 ms with 7 threads of GMJobs, and 201 ms without threads.
 - Without threads (no GMJobs, or HTML5) an update takes at most `VoxelOption.FrameBudget` milliseconds (4), up to 12 when the game has just changed something.
 
 ## Loading as one walks
@@ -143,8 +147,13 @@ The tiles are one sprite. Give it its own texture page, and turn off "automatica
 
 ## Demo
 
-[source/GMVoxel_gml/GMVoxel.yyp](source/GMVoxel_gml/GMVoxel.yyp): F1 a world to walk, dig and build in, F2 the self-test, F3 the benchmark. On a phone the left thumb walks,
+[source/GMVoxel_gml/GMVoxel.yyp](source/GMVoxel_gml/GMVoxel.yyp): F1 a world to walk, dig and build in, F2 the self-test, F3 the benchmark, F4 the showcase, which opens
+first: a castle of 25,324 blocks that is built block by block until the sun sets and its lamps go on. On a phone the left thumb walks,
 the right one looks, a tap digs, a longer press builds.
+
+On a Mac mini M1 the castle page has 917,000 triangles, sun shadows and a mirror in the water, and runs at 35 fps; the world's own work is 0.3 ms a frame.
+Its look is the shader `shd_vx_show` with `renderer.use_shader(...)`, part of the demo: copy it if you like it. `GMVOXEL_SHOW=1` saves the page as pictures,
+30 for each second, in the folder `show` of the save folder.
 
 `GMVOXEL_AUTOTEST=1`, the argument `-autotest`, or `?autotest=1` in a browser runs everything, writes `gmvoxel_autotest_log.txt` and pictures to the save folder, and quits.
 The log ends with `RESULT=PASS` or `RESULT=FAIL`.

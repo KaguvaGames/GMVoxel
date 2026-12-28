@@ -8,7 +8,7 @@
 
 enum Block
 {
-    Air, Grass, Dirt, Stone, Cobble, Sand, Wood, Leaves, Planks, Glass, Water, Lamp, Bricks, Snow, Coal, Gold, Flower, Weed, Slab, Stairs, StairsY, StairsBack, StairsYBack, Ice, Letter
+    Air, Grass, Dirt, Stone, Cobble, Sand, Wood, Leaves, Planks, Glass, Water, Lamp, Bricks, Snow, Coal, Gold, Flower, Weed, Slab, Stairs, StairsY, StairsBack, StairsYBack, Ice, Letter, Castle, Roof, Banner
 }
 
 function demo_text(_x, _y, _text, _color = c_white, _scale = 1)
@@ -47,6 +47,9 @@ function demo_define_types(_world)
         voxel_type_define(_world, Block.Stairs + _i, { tile: 9, shape: _i == 0 ? _stairs : voxel_shape_rotated(_world, _stairs, _i) });
     voxel_type_define(_world, Block.Ice, { tile: 20, render: _clear, filter: 3 });
     voxel_type_define(_world, Block.Letter, { tile: 21 }); // an F, to see whether pictures are the right way round
+    voxel_type_define(_world, Block.Castle, { tile: 22 });
+    voxel_type_define(_world, Block.Roof, { tile: 23 });
+    voxel_type_define(_world, Block.Banner, { tile: 24 });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

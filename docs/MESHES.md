@@ -82,6 +82,18 @@ voxel_type_define(world, 18, { tile: 4, shape: _slab });
 Boxes are drawn and hit. `voxel_shape_add_cross` makes plants. `voxel_shape_add_quad` takes any flat face, `voxel_shape_add_collision` a box that only
 collides. `voxel_shape_rotated` turns a shape. A side that a shape fills completely hides the face behind it, like a cube does.
 
+## Your own shader
+
+`renderer.use_shader(shd_mine, prepare)` draws the world with your shader from now on. `prepare` is a function that is called right after the shader
+is set, each time: set your own uniforms and textures there. Start from a copy of `shd_voxel`, which gets the same vertices; uniforms of `shd_voxel`
+that your shader doesn't have are skipped. `renderer.use_shader()` goes back to `shd_voxel`.
+
+```gml
+renderer.use_shader(shd_mine, function() { shader_set_uniform_f(shader_get_uniform(shd_mine, "u_time"), current_time / 1000); });
+```
+
+The demo's castle (`scr_vx_show`) uses it for sun shadows, the sunset and the lamps.
+
 ## Your own loop instead of VoxelRenderer
 
 ```gml
