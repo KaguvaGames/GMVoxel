@@ -171,9 +171,9 @@ extgen makes the glue code. Edit `spec.gmidl` and `source/src`, then run `bash t
 
 ## Support
 
-GMVoxel is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMVoxel is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licences
 
-GMVoxel: free to use, also in games you sell. Your game's credits must say "Uses GMVoxel by Kaguva Games". See [LICENSE](LICENSE). [miniz](https://github.com/richgel999/miniz) 3.0.2: MIT. See [LICENSE](LICENSE): a game that ships the extension must include miniz's notice.
+GMVoxel: free to use, also in games you sell. Your game's credits must say "Uses GMVoxel by Kaguva". See [LICENSE](LICENSE). [miniz](https://github.com/richgel999/miniz) 3.0.2: MIT. See [LICENSE](LICENSE): a game that ships the extension must include miniz's notice.
