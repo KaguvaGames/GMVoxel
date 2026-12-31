@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMVoxel_Vox",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMVoxel_Vox",
+  "parent":{"name":"GMVoxel","path":"folders/GMVoxel.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

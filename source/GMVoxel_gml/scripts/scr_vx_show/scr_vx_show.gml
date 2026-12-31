@@ -438,7 +438,7 @@ function DemoShow(_auto, _film = false) constructor
     static draw = function()
     {
         if (film) return;
-        demo_text(16, 52, $"{built} blocks set one by one, {renderer.chunks_drawn} chunks, {renderer.triangles_drawn} triangles, {string_format(slow, 1, 2)} ms for an update, {fps} fps");
+        demo_text(16, 52, $"{built} blocks set one by one, {renderer.chunks_drawn} chunks, {renderer.triangles_drawn} triangles, {string_format(slow, 1, 2)} ms for an update");
         demo_text(16, 74, "drag: turn   up, down: higher, lower   Q, E: nearer, farther", #dfe8f2);
     };
 

@@ -508,7 +508,7 @@ function DemoWorld(_auto) constructor
             demo_text(DEMO_W - 94, DEMO_H - 80, "jump", c_white, 1.2);
             demo_text(DEMO_W - 92, 100, "undo", c_white, 1.2);
         }
-        var _info = $"{fps} fps   {renderer.chunks_drawn} chunks, {renderer.triangles_drawn} triangles   longest update {string_format(slow, 1, 2)} ms   {renderer.waiting} waiting";
+        var _info = (obj_vx_app.autotest ? "" : $"{fps} fps   ") + $"{renderer.chunks_drawn} chunks, {renderer.triangles_drawn} triangles   longest update {string_format(slow, 1, 2)} ms   {renderer.waiting} waiting";
         demo_text(17, 53, _info, c_black);
         demo_text(16, 52, _info);
         if (!touch)

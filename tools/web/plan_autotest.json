@@ -9,6 +9,10 @@
     {"until": "shot world5 ", "timeout": 120000}, {"shot": "world5"},
     {"until": "shot world6 ", "timeout": 120000}, {"shot": "world6"},
     {"until": "shot world7 ", "timeout": 120000}, {"shot": "world7"},
+    {"until": "shot harbour1 ", "timeout": 300000}, {"shot": "harbour1"},
+    {"until": "shot harbour2 ", "timeout": 300000}, {"shot": "harbour2"},
+    {"until": "shot harbour3 ", "timeout": 300000}, {"shot": "harbour3"},
+    {"until": "shot harbour4 ", "timeout": 300000}, {"shot": "harbour4"},
     {"until": "RESULT=", "timeout": 600000}, {"shot": "benchmark"}
   ]
 }

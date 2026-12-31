@@ -36,7 +36,7 @@ LPID=$!
 echo "== waiting for the autotest"
 DATA=""
 SECS=0
-while [ $SECS -lt 600 ]; do
+while [ $SECS -lt 1800 ]; do
     sleep 2; SECS=$((SECS + 2))
     [ -z "$DATA" ] && DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>/dev/null)
     LOG=$( [ -n "$DATA" ] && find "$DATA" -name "gmvoxel_autotest_log.txt" 2>/dev/null | head -1)

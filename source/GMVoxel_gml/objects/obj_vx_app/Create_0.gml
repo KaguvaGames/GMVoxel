@@ -1,8 +1,8 @@
 /// The demo's controller: shows one page at a time, and runs the autotest
-names = ["F1 World", "F2 Tests", "F3 Benchmark", "F4 Castle"];
+names = ["F1 World", "F2 Tests", "F3 Benchmark", "F4 Castle", "F5 Harbour (.vox)"];
 page = -1;
 film_frames = 0;
-show = os_browser == browser_not_a_browser && environment_get_variable("GMVOXEL_SHOW") != ""; // the film of the castle: pictures in the folder show
+show = os_browser == browser_not_a_browser && environment_get_variable("GMVOXEL_SHOW") != ""; // a film as pictures in the folder show: 1 = the castle, harbour = the harbour
 scene = undefined;
 bench = undefined;
 draw_set_font(-1);
@@ -17,6 +17,7 @@ open_page = function(_page)
     page = _page;
     if (_page == 0) scene = new DemoWorld(autotest);
     else if (_page == 3) scene = new DemoShow(autotest, show);
+    else if (_page == 4) scene = new DemoHarbour(autotest, show);
     else if (_page == 1) { if (!variable_global_exists("vt_state") || global.vt_state.done) vt_start(); }
     else if (bench == undefined || bench.done) bench = new VoxelBench();
 };
@@ -25,9 +26,10 @@ open_page = function(_page)
 // benchmark, then the log file, and the game ends
 autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_get_variable("GMVOXEL_AUTOTEST") != "");
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
-order = [1, 0, 3, 2];
+order = [1, 0, 3, 4, 2];
 turn = -1;
 shots = 0;
+harbour_cost = [];
 shot = "";
 hold = false;
 frames = 0;
@@ -43,4 +45,4 @@ if (autotest) exception_unhandled_handler(function(_e)
     }
     return 1;
 });
-else open_page(3);
+else open_page(show && environment_get_variable("GMVOXEL_SHOW") == "harbour" ? 4 : 3);

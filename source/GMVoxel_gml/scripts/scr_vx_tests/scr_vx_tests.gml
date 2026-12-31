@@ -8,7 +8,7 @@ function vt_start()
     array_push(_p, ["general", vt_general], ["options", vt_options], ["chunks", vt_chunks], ["blocks", vt_blocks], ["clips", vt_clips], ["change lists", vt_changes]);
     array_push(_p, ["packing", vt_packing], ["saving a world", vt_saving], ["types and shapes", vt_types], ["light", vt_light], ["meshes", vt_meshes], ["layouts", vt_layouts]);
     array_push(_p, ["rays and boxes", vt_rays], ["walking", vt_walking], ["floods", vt_floods], ["what a camera sees", vt_camera], ["checksums", vt_checksums]);
-    array_push(_p, ["live", vt_live], ["live without threads", vt_live_slices], ["one column at a time", vt_stream], ["shutdown", vt_shutdown]);
+    array_push(_p, ["live", vt_live], ["live without threads", vt_live_slices], ["one column at a time", vt_stream], ["MagicaVoxel files", vt_vox], ["shutdown", vt_shutdown]);
 }
 
 /// Call every frame until global.vt_state.done

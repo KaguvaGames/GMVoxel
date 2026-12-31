@@ -16,9 +16,9 @@ import path from "node:path";
 const [url, out, planFile] = process.argv.slice(2);
 const plan = JSON.parse(fs.readFileSync(planFile, "utf8"));
 fs.mkdirSync(out, { recursive: true });
-const port = 9340 + Math.floor(Math.random() * 50);
+const port = +process.env.EDGE_PORT || 9340 + Math.floor(Math.random() * 50); // EDGE_PORT: a headless Edge that already listens
 const profile = path.join(out, "profile_" + Date.now());
-const edge = spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", [
+const edge = process.env.EDGE_PORT ? { kill() {} } : spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", [
   "--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--no-first-run",
   "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--mute-audio", "--window-size=1280,720", "about:blank"],
   { stdio: "ignore" });
@@ -27,7 +27,7 @@ const logs = [];
 // never leave a headless Edge behind
 setTimeout(() => { logs.push("[timeout] whole run"); fs.writeFileSync(path.join(out, "console.txt"), logs.join(String.fromCharCode(10))); edge.kill(); process.exit(1); }, plan.timeout || 150000);
 let target;
-for (let i = 0; i < 50 && !target; i++) {
+for (let i = 0; i < 600 && !target; i++) {
   await sleep(200);
   try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page"); } catch {}
 }
