@@ -139,7 +139,7 @@ function DemoHarbour(_auto, _film = false) constructor
         var _start = get_timer();
         renderer.update(eye[0], eye[1], eye[2]);
         slow += ((get_timer() - _start) / 1000 - slow) * 0.05;
-        if (film) voxel_world_finish(world, 60000);
+        if (film) demo_finish(world);
     };
 
     static again = function()

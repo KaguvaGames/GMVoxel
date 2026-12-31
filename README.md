@@ -179,12 +179,14 @@ The tiles are one sprite. Give it its own texture page, and turn off "automatica
 ## Demo
 
 [source/GMVoxel_gml/GMVoxel.yyp](source/GMVoxel_gml/GMVoxel.yyp): F1 a world to walk, dig and build in, F2 the self-test, F3 the benchmark, F4 the showcase, which opens
-first: a castle of 25,324 blocks that is built block by block until the sun sets and its lamps go on, F5 the harbour of a `.vox` file. On a phone the left thumb walks,
+first: a castle of 25,324 blocks that is built block by block until the sun sets and its lamps go on, F5 the harbour of a `.vox` file, F6 a tunnel, a bridge and a house that are dug, built and
+undone, F7 light in a closed hall whose roof opens, F8 a flight over a big world with coarser meshes far away, F9 a castle that is stored chunk by chunk, taken away and brought back. On a phone the left thumb walks,
 the right one looks, a tap digs, a longer press builds.
 
 On a Mac mini M1 the castle page has 917,000 triangles, sun shadows and a mirror in the water, and runs at 35 fps; the world's own work is 0.3 ms a frame.
 Its look is the shader `shd_vx_show` with `renderer.use_shader(...)`, part of the demo: copy it if you like it. `GMVOXEL_SHOW=1` saves the page as pictures,
 30 for each second, in the folder `show` of the save folder; `GMVOXEL_SHOW=harbour` does it with the harbour.
+`GMVOXEL_FILM=castle+dig` saves pages without words, 60 raw pictures for each second; `-q` after a name saves every 30th.
 
 `GMVOXEL_AUTOTEST=1`, the argument `-autotest`, or `?autotest=1` in a browser runs everything, writes `gmvoxel_autotest_log.txt` and pictures to the save folder, and quits.
 The log ends with `RESULT=PASS` or `RESULT=FAIL`.

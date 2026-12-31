@@ -10,7 +10,7 @@ from demo_templates import *
 EV = {"Create_0": (0, 0), "Step_0": (0, 3), "Draw_0": (0, 8), "Draw_64": (64, 8), "Draw_73": (73, 8), "Draw_75": (75, 8), "CleanUp_0": (0, 12)}
 d = os.path.join(G, 'objects', 'obj_vx_app')
 write(os.path.join(d, 'obj_vx_app.yy'), object_yy('obj_vx_app', [EV[f[:-4]] for f in sorted(os.listdir(d)) if f.endswith('.gml')], None))
-SCRIPTS = ["scr_vx_demo", "scr_vx_show", "scr_vx_harbour", "scr_vx_vox_tests", "scr_vx_tests", "scr_vx_bench"]
+SCRIPTS = ["scr_vx_demo", "scr_vx_show", "scr_vx_harbour", "scr_vx_story", "scr_vx_vox_tests", "scr_vx_tests", "scr_vx_bench"]
 for s in SCRIPTS:
     write(os.path.join(G, 'scripts', s, s + '.yy'), script_yy(s))
 write(os.path.join(G, 'shaders', 'shd_voxel', 'shd_voxel.yy'), shader_yy('shd_voxel', 'GMVoxel'))

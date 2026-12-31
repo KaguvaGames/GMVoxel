@@ -9,6 +9,7 @@ uniform vec3 u_low;       // the sky at the horizon
 uniform vec3 u_high;      // the sky above
 uniform vec4 u_more;      // lamps, time, one pixel of the shadow map, 1 / length of the haze
 uniform vec4 u_view;      // 1 / size of the picture, height below which nothing is drawn, 1: this is water
+uniform vec4 u_beam;      // the place of the eye in the shadow map, how strong the beams of light in the air are
 uniform sampler2D u_map;
 uniform sampler2D u_mirror;
 varying vec2 v_uv;
@@ -81,7 +82,19 @@ void main()
         c += base * vec3(1.0, 0.52, 0.18) * lamp * 2.2 * v_lit.z;
         if (abs(v_tile.x - 4.0) < 0.5 && abs(v_tile.y - 1.0) < 0.5) c += base * vec3(1.0, 0.62, 0.25) * 3.5 * u_more.x; // the lamps themselves
     }
-    float far = length(to), haze = 1.0 - exp(-pow(far * u_more.w, 1.6));
+    float far = length(to), haze = 1.0 - exp(-pow(far * u_more.w, u_more.w > 0.004 ? 4.0 : 1.6)); // a short view stays clear near the camera
     c = mix(c, heaven(-eye), haze);
+    if (u_beam.w > 0.0) // beams: how much of the way to the eye is in the sun
+    {
+        vec3 here = u_beam.xyz, way = (v_light - here) * min(1.0, 110.0 / far) / 32.0;
+        here += way * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+        float seen = 0.0;
+        for (int i = 0; i < 32; i++)
+        {
+            seen += step(here.z - 0.0015, depth_of(texture2D(u_map, here.xy)));
+            here += way;
+        }
+        c += u_glow * seen / 32.0 * min(far, 110.0) * u_beam.w * (0.2 + 1.6 * pow(max(0.0, dot(eye, u_sun)), 6.0));
+    }
     gl_FragColor = vec4(film(c), 1.0);
 }

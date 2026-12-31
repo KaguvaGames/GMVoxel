@@ -37,6 +37,7 @@
     {"id":{"name":"scr_vx_demo","path":"scripts/scr_vx_demo/scr_vx_demo.yy",},},
     {"id":{"name":"scr_vx_show","path":"scripts/scr_vx_show/scr_vx_show.yy",},},
     {"id":{"name":"scr_vx_harbour","path":"scripts/scr_vx_harbour/scr_vx_harbour.yy",},},
+    {"id":{"name":"scr_vx_story","path":"scripts/scr_vx_story/scr_vx_story.yy",},},
     {"id":{"name":"scr_vx_vox_tests","path":"scripts/scr_vx_vox_tests/scr_vx_vox_tests.yy",},},
     {"id":{"name":"scr_vx_tests","path":"scripts/scr_vx_tests/scr_vx_tests.yy",},},
     {"id":{"name":"scr_vx_bench","path":"scripts/scr_vx_bench/scr_vx_bench.yy",},},

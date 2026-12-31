@@ -36,6 +36,13 @@ else
         if (frames == 16) shot = $"harbour{shots + 1}";
         if (frames == 18) { shots++; frames = 0; }
     }
+    if (page >= 5) // the pages of scr_vx_story play by themselves
+    {
+        if (frames == 1) scene.time = [8.5, 5.8, 0, 0][page - 5];
+        if (frames == 2 || frames == 80) voxel_world_finish(scene.world, 60000);
+        if (frames == 90) shot = ["dig", "hall", "far", "save"][page - 5];
+        if (frames == 92) _over = true;
+    }
     if (_over)
     {
         shots = 0;
@@ -68,7 +75,9 @@ else
         }
     }
 }
+if (filming && (film_name == "" || film_frames >= films[$ film_name][1] * 60)) { next_film(); if (scene == undefined || film_frames > 0) exit; }
 if (scene != undefined) scene.step();
-if (show && ++film_frames > 60 * (page == 4 ? 21 : 15)) game_end();
+if (filming) film_frames++;
+else if (show && ++film_frames > 60 * (page == 4 ? 21 : 15)) game_end();
 if (page == 1) vt_step();
 if (page == 2 && !bench.done) bench.step();

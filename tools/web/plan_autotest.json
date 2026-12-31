@@ -1,5 +1,5 @@
 {
-  "timeout": 900000,
+  "timeout": 3000000,
   "steps": [
     {"until": "shot tests ", "timeout": 600000}, {"shot": "tests"},
     {"until": "shot world1 ", "timeout": 120000}, {"shot": "world1"},
@@ -9,10 +9,18 @@
     {"until": "shot world5 ", "timeout": 120000}, {"shot": "world5"},
     {"until": "shot world6 ", "timeout": 120000}, {"shot": "world6"},
     {"until": "shot world7 ", "timeout": 120000}, {"shot": "world7"},
+    {"until": "shot castle1 ", "timeout": 600000}, {"shot": "castle1"},
+    {"until": "shot castle2 ", "timeout": 600000}, {"shot": "castle2"},
+    {"until": "shot castle3 ", "timeout": 600000}, {"shot": "castle3"},
+    {"until": "shot castle4 ", "timeout": 600000}, {"shot": "castle4"},
     {"until": "shot harbour1 ", "timeout": 300000}, {"shot": "harbour1"},
     {"until": "shot harbour2 ", "timeout": 300000}, {"shot": "harbour2"},
     {"until": "shot harbour3 ", "timeout": 300000}, {"shot": "harbour3"},
     {"until": "shot harbour4 ", "timeout": 300000}, {"shot": "harbour4"},
+    {"until": "shot dig ", "timeout": 600000}, {"shot": "dig"},
+    {"until": "shot hall ", "timeout": 600000}, {"shot": "hall"},
+    {"until": "shot far ", "timeout": 600000}, {"shot": "far"},
+    {"until": "shot save ", "timeout": 600000}, {"shot": "save"},
     {"until": "RESULT=", "timeout": 600000}, {"shot": "benchmark"}
   ]
 }

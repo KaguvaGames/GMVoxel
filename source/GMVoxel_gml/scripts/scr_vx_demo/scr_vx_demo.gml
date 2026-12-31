@@ -16,6 +16,14 @@ function demo_text(_x, _y, _text, _color = c_white, _scale = 1)
     draw_text_transformed_color(_x, _y, _text, _scale, _scale, 0, _color, _color, _color, _color, 1);
 }
 
+/// For a film: waits until everything is made, and takes all of it at once. In the game the meshes come during the next frames
+function demo_finish(_world)
+{
+    voxel_world_finish(_world, 60000);
+    var _calls = __GMVoxel_get_dispatcher();
+    repeat (60) __ext_core_function_dispatch_calls(_calls.handler, _calls.decoders);
+}
+
 /// What the block types look like. Also used by the tests
 function demo_define_types(_world)
 {

@@ -172,8 +172,8 @@ function ShowPlan() constructor
     };
 }
 
-/// film: every frame is a 60th of a second, and the camera flies by itself
-function DemoShow(_auto, _film = false) constructor
+/// film: every frame is a 60th of a second, and the camera flies by itself. castle: false for a page that makes its own world (scr_vx_story)
+function DemoShow(_auto, _film = false, _castle = true) constructor
 {
     auto = _auto;
     film = _film;
@@ -184,11 +184,25 @@ function DemoShow(_auto, _film = false) constructor
     voxel_world_set_option(world, VoxelOption.WaitNeighbours, 1);
     renderer = new VoxelRenderer(world, spr_vx_tiles, 8, 8);
     land = new DemoLand(world, 777);
-    show_land(world, land, small ? 5 : 9);
-    var _plan = new ShowPlan();
-    _plan.castle();
-    plan = _plan.finish();
+    plan = [];
+    if (_castle)
+    {
+        show_land(world, land, small ? 5 : 9);
+        var _plan = new ShowPlan();
+        _plan.castle();
+        plan = _plan.finish();
+    }
     total = array_length(plan);
+    sun_high = 24;     // where the sun starts, in degrees, and from which side it comes
+    sun_way = 62;
+    middle = [0, 0, 45]; // what the shadows are made for, and how far around it
+    around = small ? 90 : 112;
+    haze = small ? 235 : 520;
+    field = 52;
+    lamps_always = false;
+    lamp_power = 1;
+    beams = 0;           // light that is seen in the air, where the sun comes through a hole
+    air = [1, 1, 1];     // a tint of the light from the sky: warmer shade
     built = 0;
     time = 0;
     yaw = 0;
@@ -258,7 +272,7 @@ function DemoShow(_auto, _film = false) constructor
         var _start = get_timer();
         renderer.update(eye[0], eye[1], eye[2]);
         slow += ((get_timer() - _start) / 1000 - slow) * 0.05;
-        if (film) voxel_world_finish(world, 60000);
+        if (film) demo_finish(world);
     };
 
     static picture = function(_i, _w, _h)
@@ -277,9 +291,9 @@ function DemoShow(_auto, _film = false) constructor
         low = [_mix(0.26, 0.46, 0.030, _e), _mix(0.38, 0.22, 0.045, _e), _mix(0.56, 0.21, 0.110, _e)];
         high_sky = [_mix(0.13, 0.085, 0.004, _e), _mix(0.27, 0.12, 0.008, _e), _mix(0.58, 0.30, 0.030, _e)];
         lamps = clamp((_e - 0.30) / 0.4, 0, 1);
-        lamps = 0.12 + 0.88 * lamps;
+        lamps = lamps_always ? lamp_power : 0.12 + 0.88 * lamps;
         night = clamp((_e - 0.6) / 0.4, 0, 1);
-        var _up = lerp(24, 2, min(1, _e * 1.35)), _way = 62 - 12 * _e;
+        var _up = lerp(sun_high, 2, min(1, _e * 1.35)), _way = sun_way - 12 * _e;
         sun = [dcos(_way) * dcos(_up) * -1, dsin(_way) * dcos(_up) * -1, -dsin(_up)];
     };
 
@@ -291,10 +305,13 @@ function DemoShow(_auto, _film = false) constructor
         shader_set_uniform_f(shader_get_uniform(_s, "u_sun"), sun[0], sun[1], sun[2]);
         shader_set_uniform_f(shader_get_uniform(_s, "u_glow"), glow[0], glow[1], glow[2]);
         shader_set_uniform_f(shader_get_uniform(_s, "u_low"), low[0], low[1], low[2]);
-        shader_set_uniform_f(shader_get_uniform(_s, "u_high"), high_sky[0], high_sky[1], high_sky[2]);
-        shader_set_uniform_f(shader_get_uniform(_s, "u_more"), lamps, time, 1 / shadow_size, small ? 1 / 200 : 1 / lerp(520, 340, evening));
+        shader_set_uniform_f(shader_get_uniform(_s, "u_high"), high_sky[0] * air[0], high_sky[1] * air[1], high_sky[2] * air[2]);
+        shader_set_uniform_f(shader_get_uniform(_s, "u_more"), lamps, time, 1 / shadow_size, 1 / lerp(haze, haze * 0.65, evening));
         shader_set_uniform_f(shader_get_uniform(_s, "u_view"), 1 / wide, 1 / tall, above, water);
         shader_set_uniform_f_array(shader_get_uniform(_s, "u_light"), light);
+        var _at = [0, 0, 0];
+        for (var _i = 0; _i < 3; _i++) _at[_i] = from[0] * light[_i] + from[1] * light[4 + _i] + from[2] * light[8 + _i] + light[12 + _i];
+        shader_set_uniform_f(shader_get_uniform(_s, "u_beam"), _at[0], _at[1], _at[2], small ? 0 : beams);
         var _map = shader_get_sampler_index(_s, "u_map"), _mirror = shader_get_sampler_index(_s, "u_mirror");
         texture_set_stage(_map, surface_get_texture(pictures[1]));
         gpu_set_texfilter_ext(_map, false);
@@ -305,34 +322,34 @@ function DemoShow(_auto, _film = false) constructor
 
     static shadows = function()
     {
-        var _radius = small ? 90 : 112, _m = 45;
-        var _side = abs(sun[2]) > 0.99, _view = matrix_build_lookat(0, 0, 0, sun[0], sun[1], sun[2], _side, 0, !_side), _p = matrix_transform_vertex(_view, 0, 0, _m);
-        _view[12] -= _p[0];
-        _view[13] -= _p[1];
+        var _radius = around, _m = middle, _dot = _radius * 2 / shadow_size;
+        var _side = abs(sun[2]) > 0.99, _view = matrix_build_lookat(0, 0, 0, sun[0], sun[1], sun[2], _side, 0, !_side), _p = matrix_transform_vertex(_view, _m[0], _m[1], _m[2]);
+        _view[12] -= round(_p[0] / _dot) * _dot; // whole dots: the shadows stand still when the middle moves
+        _view[13] -= round(_p[1] / _dot) * _dot;
         _view[14] -= _p[2] - _radius * 2;
-        var _s = 0.5 / _radius, _d = 0.25 / _radius, _top = os_browser == browser_not_a_browser && (os_type == os_windows || os_type == os_gdk || os_type == os_xboxseriesxs) ? -1 : 1;
+        var _s = 0.5 / _radius, _d = 0.25 / _radius; // GameMaker turns a surface the same way in Direct3D and OpenGL
         for (var _i = 0; _i < 4; _i++)
         {
             light[_i * 4] = _view[_i * 4] * _s + (_i == 3 ? 0.5 : 0);
-            light[_i * 4 + 1] = _view[_i * 4 + 1] * _s * _top + (_i == 3 ? 0.5 : 0);
+            light[_i * 4 + 1] = _view[_i * 4 + 1] * _s + (_i == 3 ? 0.5 : 0);
             light[_i * 4 + 2] = _view[_i * 4 + 2] * _d;
             light[_i * 4 + 3] = _i == 3;
         }
         surface_set_target(picture(1, shadow_size, shadow_size));
         draw_clear_alpha(c_white, 1);
         camera_set_view_mat(camera, _view);
-        camera_set_proj_mat(camera, matrix_build_projection_ortho(_radius * 2, _radius * 2, 0.1, _radius * 4));
+        camera_set_proj_mat(camera, matrix_build_projection_ortho(_radius * 2, _radius * 2, -_radius * 4, _radius * 4)); // from far behind: Direct3D cuts off what is nearer, OpenGL doesn't
         camera_apply(camera);
         gpu_set_cullmode(cull_noculling);
         renderer.use_shader(shd_vx_depth, function() { shader_set_uniform_f_array(shader_get_uniform(shd_vx_depth, "u_light"), light); });
-        renderer.draw(0, 0, _m);
+        renderer.draw(_m[0], _m[1], _m[2]);
         surface_reset_target();
     };
 
     /// The world and the sky, with the camera or its mirror image
     static scene = function(_mirror)
     {
-        var _view = matrix_build_lookat(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0, 0, 1), _fov = 52, _wide = wide / tall;
+        var _view = matrix_build_lookat(eye[0], eye[1], eye[2], target[0], target[1], target[2], 0, 0, 1), _fov = field, _wide = wide / tall;
         from = [eye[0], eye[1], _mirror ? 2 * DEMO_SEA - eye[2] : eye[2]];
         if (_mirror) _view = matrix_multiply(matrix_build(0, 0, 2 * DEMO_SEA, 0, 0, 0, 1, 1, -1), _view);
         above = _mirror ? DEMO_SEA + 0.01 : -10;
@@ -427,7 +444,7 @@ function DemoShow(_auto, _film = false) constructor
         surface_set_target(application_surface);
         // the 3D camera is still on for this one
         matrix_set(matrix_view, matrix_build_lookat(wide / 2, tall / 2, -100, wide / 2, tall / 2, 0, 0, 1, 0));
-        matrix_set(matrix_projection, matrix_build_projection_ortho(wide, tall, 1, 200));
+        matrix_set(matrix_projection, matrix_build_projection_ortho(wide, os_browser == browser_not_a_browser && (os_type == os_windows || os_type == os_gdk || os_type == os_xboxseriesxs) ? -tall : tall, 1, 200)); // Direct3D: upwards
         gpu_set_blendmode(bm_add);
         draw_surface_stretched_ext(pictures[3], 0, 0, wide, tall, c_white, lerp(0.16, 0.55, evening));
         gpu_set_blendmode(bm_normal);
@@ -442,8 +459,10 @@ function DemoShow(_auto, _film = false) constructor
         demo_text(16, 74, "drag: turn   up, down: higher, lower   Q, E: nearer, farther", #dfe8f2);
     };
 
+    static clean_more = function() {};
     static clean = function()
     {
+        clean_more();
         for (var _i = 0; _i < 4; _i++) if (surface_exists(pictures[_i])) surface_free(pictures[_i]);
         land.clean();
         renderer.destroy();
