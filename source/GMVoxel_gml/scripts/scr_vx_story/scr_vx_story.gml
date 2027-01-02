@@ -346,8 +346,8 @@ function DemoFar(_auto, _film) : DemoStory(_auto, _film) constructor
     });
     voxel_world_set_option(world, VoxelOption.Lod1, 160);
     voxel_world_set_option(world, VoxelOption.Lod2, 320);
-    columns = small ? 6 : (_film ? 20 : 11);
-    haze = small ? 150 : (_film ? 640 : 280);
+    columns = small ? 7 : (_film ? 20 : 11);
+    haze = small ? 215 : (_film ? 640 : 280);
     around = small ? 90 : 230;
     sun_high = 20;
     heading = 58;
@@ -355,7 +355,7 @@ function DemoFar(_auto, _film) : DemoStory(_auto, _film) constructor
     py = 0;
     pz = 74;
     bank = 0;
-    land.around(0, 0, _film ? columns + 1 : 3, _film ? 5000 : 60);
+    land.around(0, 0, _film ? columns + 1 : (small ? 4 : 3), _film ? 5000 : 81);
 
     static step = function()
     {
@@ -366,8 +366,8 @@ function DemoFar(_auto, _film) : DemoStory(_auto, _film) constructor
         bank = lerp(bank, _side, 1 - power(0.1, _dt));
         heading += bank * 30 * _dt;
         if (!film) pz = clamp(pz + (keyboard_check(vk_up) - keyboard_check(vk_down)) * 25 * _dt, 30, 150);
-        px += dcos(heading) * 62 * _dt;
-        py += dsin(heading) * 62 * _dt;
+        px += dcos(heading) * (small ? 20 : 62) * _dt; // small: the land has to be made in time
+        py += dsin(heading) * (small ? 20 : 62) * _dt;
         // not into a mountain
         var _ground = 0;
         for (var _i = 0; _i < 5; _i++) _ground = max(_ground, land.height_at(px + dcos(heading) * _i * 22, py + dsin(heading) * _i * 22));
